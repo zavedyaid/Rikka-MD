@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node main.js",
     "dev": "node --watch-path=./lib --watch-path=./handler.js --watch-path=./events.js main.js",
-    "cards": "node tools/card-preview.mjs"
+    "cards": "node tools/dev/card-preview.mjs"
   },
   "repository": {
     "type": "git",

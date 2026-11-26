@@ -9,7 +9,7 @@ import { tr } from "../../lib/i18n/i18n.js";
 
 /*
  * .dino → Hyrox Dino Runner (rich). Setiap run yang selesai menghasilkan KODE hadiah → kirim `.redeem <kode>`.
- *   HTML game  : config/games/dino.html          Thumbnail: config/games/dino.jpg (dibuat tools/make-dino-banner.py)
+ *   HTML game  : config/games/dino.html          Thumbnail: config/games/dino.jpg (dibuat tools/assets/make-dino-banner.py)
  * Dino tidak bisa diputar ulang seperti 2048, jadi kodenya ditandatangani kunci sesi & skornya dibatasi terhadap
  * waktu nyata (lihat lib/gamecodes.js). Hadiah dibatasi per hari.
  */

@@ -1,10 +1,10 @@
 // Unggah semua aset config (kartu, RPG, catur, thumbnail) ke https://cdn.zavedya.id → config/cdn-manifest.json
-// Pakai: node tools/upload-cdn.mjs            (semua)
-//        node tools/upload-cdn.mjs cards rpg  (hanya folder tertentu: cards, cards/rpg, chess, games, reply)
+// Pakai: node tools/dev/upload-cdn.mjs            (semua)
+//        node tools/dev/upload-cdn.mjs cards rpg  (hanya folder tertentu: cards, cards/rpg, chess, games, reply)
 import fs from "node:fs";
 import path from "node:path";
 
-const ROOT = path.resolve(import.meta.dirname, "..", "config");
+const ROOT = path.resolve(import.meta.dirname, "..", "..", "config");
 const OUT = path.join(ROOT, "cdn-manifest.json");
 const ENDPOINT = "https://cdn.zavedya.id/upload";
 const MIME = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp", ".gif": "image/gif", ".ttf": "font/ttf", ".json": "application/json", ".html": "text/html" };
