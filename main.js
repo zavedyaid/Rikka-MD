@@ -145,10 +145,9 @@ const connect = async () => {
     fs.rmSync(config.paths.session, { recursive: true, force: true });
     ({ state, saveCreds } = await useMultiFileAuthState(config.paths.session));
   }
-  if (!state.creds.registered) { console.log("[dbg] before chooseLogin"); await chooseLogin(); console.log("[dbg] after chooseLogin mode=", login.mode, "number=", login.number); }
+  if (!state.creds.registered) await chooseLogin();
 
   const version = await latestVersion();
-  console.log("[dbg] version=", version);
   if (version) logger.info(`WA version ${version.join(".")}`);
   const sock = makeWASocket({
     ...(version && { version }),
