@@ -94,6 +94,40 @@ function bestRender(dir) {
   return null;
 }
 
+/*
+ * Kode sekali pakai. Klaim dibuat atomik (O_EXCL) supaya dua permintaan bareng
+ * tidak sama-sama lolos dan videonya kekirim dua kali. Kalau pengiriman gagal,
+ * klaim dilepas biar user bisa coba lagi.
+ */
+const usedFile = (dir) => path.join(dir, "used.json");
+
+function isUsed(dir) {
+  return fs.existsSync(usedFile(dir));
+}
+
+function claim(dir, info) {
+  try {
+    const fd = fs.openSync(usedFile(dir), "wx");
+    fs.writeSync(
+      fd,
+      JSON.stringify({ at: new Date().toISOString(), ...info }, null, 2),
+    );
+    fs.closeSync(fd);
+    return true;
+  } catch (err) {
+    if (err.code === "EEXIST") return false;
+    throw err;
+  }
+}
+
+function release(dir) {
+  try {
+    fs.rmSync(usedFile(dir), { force: true });
+  } catch {
+    /* ignore */
+  }
+}
+
 const GUIDE = [
   "📤 *BIAR TIDAK KEKOMPRES*",
   "1. Setelan WhatsApp → Penyimpanan dan data → Kualitas unggahan media → *HD*.",
@@ -126,6 +160,15 @@ export default definePlugin({
       }
       if (session.chatId && session.chatId !== ctx.chatId && session.senderId !== ctx.senderId) {
         return ctx.reply("❌ Kode ini milik chat lain. Minta kode baru dari bot.", { preview: {} });
+      }
+      if (isUsed(dir)) {
+        const used = readJson(usedFile(dir)) || {};
+        const when = used.at ? ` (${new Date(used.at).toLocaleString("id-ID")})` : "";
+        return ctx.reply(
+          `❌ Kode *${code}* sudah dipakai${when}.\n` +
+            `Satu kode cuma bisa dikirim *sekali* — kirim videonya lagi dengan caption *${ctx.pfx}statushd* buat dapat kode baru.`,
+          { preview: {} },
+        );
       }
 
       const render = bestRender(dir);
@@ -160,16 +203,29 @@ export default definePlugin({
       }
 
       ctx.react?.("⏳");
+      if (!claim(dir, { chatId: ctx.chatId, senderId: ctx.senderId, quality: render.quality })) {
+        return ctx.reply(
+          `❌ Kode *${code}* baru saja dipakai orang lain / permintaan sebelumnya.\n` +
+            `Satu kode cuma bisa dikirim *sekali* — kirim videonya lagi buat dapat kode baru.`,
+          { preview: {} },
+        );
+      }
       const buffer = fs.readFileSync(render.file);
-      await ctx.reply(
-        { video: buffer, mimetype: "video/mp4" },
-        {
-          caption:
-            `✅ *STATUS HD · ${render.quality.replace("p60", "p 60fps")}*\n` +
-            `> ${fmtBytes(session.size)} → ${fmtBytes(size)} · ${fmtDur(session.duration)}\n\n` +
-            GUIDE,
-        },
-      );
+      try {
+        await ctx.reply(
+          { video: buffer, mimetype: "video/mp4" },
+          {
+            caption:
+              `✅ *STATUS HD · ${render.quality.replace("p60", "p 60fps")}*\n` +
+              `> ${fmtBytes(session.size)} → ${fmtBytes(size)} · ${fmtDur(session.duration)}\n\n` +
+              GUIDE,
+          },
+        );
+      } catch (err) {
+        // Pengiriman gagal → lepas klaim biar user bisa coba lagi.
+        release(dir);
+        throw err;
+      }
       ctx.react?.("✅");
       return;
     }
@@ -183,6 +239,7 @@ export default definePlugin({
           `› Atau kirim / reply video di sini dengan caption *${ctx.pfx}statushd*`,
           `› Pilih 1080p 60fps atau 720p 60fps, tunggu render selesai`,
           `› Kirim kodenya ke sini: *${ctx.pfx}statushd A1B2C3* — bot yang kirim videonya`,
+          `› Kode cuma bisa dipakai *sekali* (habis dikirim, kode mati)`,
           "",
           `Sudah punya kode? Kirim *${ctx.pfx}statushd A1B2C3*.`,
         ].join("\n"),
@@ -255,6 +312,7 @@ export default definePlugin({
         "› *720p 60fps* (lebih cepat)",
         "",
         `Kalau render sudah selesai, kirim *${ctx.pfx}statushd ${codeNew}* — atau tekan tombol “Kirim ke WhatsApp” di web.`,
+        `_Kode sekali pakai — setelah videonya terkirim, kode ini tidak bisa dipakai lagi._`,
       ].join("\n"),
       { preview: {} },
     );
