@@ -178,9 +178,10 @@ export default definePlugin({
       return ctx.reply(
         [
           "🎬 *STATUS HD*",
-          `› Kirim / reply video dengan caption *${ctx.pfx}statushd*`,
-          `› Buka link yang bot kasih, pilih 1080p 60fps atau 720p 60fps`,
-          `› Setelah selesai, kirim *${ctx.pfx}statushd <KODE>* (tombol di web sudah mengisi ini)`,
+          `› Upload videonya di app *ZaveDown* → menu *Status HD* (paling gampang)`,
+          `› Atau kirim / reply video di sini dengan caption *${ctx.pfx}statushd*`,
+          `› Pilih 1080p 60fps atau 720p 60fps, tunggu render selesai`,
+          `› Kirim kodenya ke sini: *${ctx.pfx}statushd A1B2C3* — bot yang kirim videonya`,
           "",
           `Sudah punya kode? Kirim *${ctx.pfx}statushd A1B2C3*.`,
         ].join("\n"),
