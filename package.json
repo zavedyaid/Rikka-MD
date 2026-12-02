@@ -10,7 +10,9 @@
   "scripts": {
     "start": "node main.js",
     "dev": "node --watch-path=./lib --watch-path=./handler.js --watch-path=./events.js main.js",
-    "cards": "node tools/dev/card-preview.mjs"
+    "cards": "node tools/dev/card-preview.mjs",
+    "endpoints": "python3 scripts/endpoint-audit.py",
+    "postinstall": "node scripts/apply-baileys-patches.mjs"
   },
   "repository": {
     "type": "git",
@@ -24,7 +26,9 @@
   "author": "ZavedyaID",
   "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
+    "@gradio/client": "^2.9.0",
     "@kelvdra/baileys": "^1.0.7-rc.1",
+    "@napi-rs/canvas": "^1.2.1",
     "@rexxhayanasi/elaina-baileys": "^1.4.7",
     "chalk": "^5.4.1",
     "chokidar": "^4.0.3",

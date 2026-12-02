@@ -16,11 +16,12 @@ import path from "node:path";
  *   3. Kirim `.statushd <KODE>` (tombol di web sudah mengisi ini) → bot
  *      mengirim videonya + panduan biar tidak kekompres.
  *
- * Spool berbagi folder dengan panel: /root/am/data/statushd/<KODE>/
+ * Spool dipakai bersama server web ZaveDown (zavedown.zavedya.id):
+ * /root/bot/data/statushd/<KODE>/
  *   source.mp4, session.json, render.json, out-1080p60.mp4, out-720p60.mp4
  */
-const SPOOL = process.env.STATUSDH_DIR || "/root/am/data/statushd";
-const WEB = process.env.STATUSDH_WEB || "https://am.zavedya.id/statushd";
+const SPOOL = process.env.STATUSDH_DIR || "/root/bot/data/statushd";
+const WEB = process.env.STATUSDH_WEB || "https://zavedown.zavedya.id/statushd/";
 const MAX_BYTES = Number(process.env.STATUSDH_MAX_BYTES || 200 * 1024 * 1024);
 const MAX_SECONDS = Number(process.env.STATUSDH_MAX_SECONDS || 300);
 
