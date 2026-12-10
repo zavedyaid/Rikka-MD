@@ -297,17 +297,24 @@ const startScheduler = () => {
     if (stale.length) logger.ok(`Daily limit reset for ${stale.length} users`);
   };
 
+  // Temp media (unduhan Baileys, hasil .rvo, konversi ffmpeg) menumpuk di tmp → buang yang kedaluwarsa.
+  // Hanya file, bukan folder (cardbg, card-preview, menu tetap hidup); TTL longgar supaya tidak
+  // menghapus file yang masih dipakai unduhan besar yang sedang berjalan.
+  const TMP_TTL = 30 * 60_000;
   const cleanTmp = () => {
     if (!fs.existsSync(config.paths.tmp)) return;
     for (const name of fs.readdirSync(config.paths.tmp)) {
       try {
         const file = path.join(config.paths.tmp, name);
-        if (Date.now() - fs.statSync(file).mtimeMs > 5 * 60_000) fs.rmSync(file, { force: true });
+        const stat = fs.statSync(file);
+        if (!stat.isFile()) continue;
+        if (Date.now() - stat.mtimeMs > TMP_TTL) fs.rmSync(file, { force: true });
       } catch {}
     }
   };
 
   resetLimits();
+  cleanTmp();
   every(60_000, resetLimits);
   every(60_000, () => db.flush());
   every(5 * 60_000, cleanTmp);
