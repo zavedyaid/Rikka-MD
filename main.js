@@ -1,7 +1,7 @@
 /*
  * Rikka-MD — WhatsApp bot (Baileys)
  * Author  : ZavedyaID
- * GitHub  : https://github.com/ZavedyaID/Rikka-Takanashi
+ * GitHub  : https://github.com/zavedyaid/Rikka-MD
  * License : MIT
  *
  * Jalankan dengan: npm start
