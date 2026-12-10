@@ -17,6 +17,7 @@ export default definePlugin({
   name: "dino",
   aliases: ["hyroxdino", "dinorunner"],
   category: "game",
+  access: { group: true },
   description: "Play Hyrox Dino Runner — score becomes Gold, XP & Diamond (redeem with the code)",
   async run({ ctx, sock, config }) {
     const dir = path.join(config.paths.assets, "games");

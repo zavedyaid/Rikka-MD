@@ -28,6 +28,7 @@ export default definePlugin({
   name: "chessai",
   aliases: ["caturai", "vsai", "chessbot", "catursolo"],
   category: "game",
+  access: { group: true },
   description: "Single-player chess vs AI in rich view — 8 difficulty levels, reward on every level",
   async run({ ctx, sock, config, user }) {
     const file = path.join(config.paths.assets, "games", "chess-ai.html");

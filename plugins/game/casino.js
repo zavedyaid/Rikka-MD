@@ -15,7 +15,7 @@ import { numberOf } from "../../lib/core/utils.js";
 import { who, nameOf, wallet, sign, BET_ERR, betErr, takeBet, resultLine, settle, pending, DUEL_MS, DUEL_NAME, challenge, resolveDuel, duelPassive } from "./_shared.js";
 
 const casino = definePlugin({
-  name: "casino", aliases: ["kasino", "gamble"], category: "game", ownHelp: true,
+  name: "casino", aliases: ["kasino", "gamble"], category: "game", access: { group: true }, ownHelp: true,
   description: "Casino menu, your gambling stats and the profit ranking", usage: "casino · casino stats [@tag] · casino top",
   async run(env) {
     const { ctx } = env, p = ctx.pfx, sub = (ctx.args[0] ?? "").toLowerCase();

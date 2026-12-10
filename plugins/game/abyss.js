@@ -19,6 +19,7 @@ export default definePlugin({
   name: "abyss",
   aliases: ["rikkaabyss", "dungeonrun", "menara"],
   category: "game",
+  access: { group: true },
   description: "Rikka Abyss — 10-floor dungeon roguelike in rich view (classes, skills, relics, bosses) with rewards",
   async run({ ctx, sock, config, user }) {
     const file = path.join(config.paths.assets, "games", "abyss.html");

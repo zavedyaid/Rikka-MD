@@ -19,6 +19,7 @@ export default definePlugin({
   name: "game2048",
   aliases: ["2048", "main2048"],
   category: "game",
+  access: { group: true },
   description: "Play 2048 in rich view — score becomes Gold, XP & Diamond (redeem with the code)",
   async run({ ctx, sock, config, user }) {
     const file = path.join(config.paths.assets, "games", "2048.html");

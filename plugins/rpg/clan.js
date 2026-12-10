@@ -42,6 +42,7 @@ export default definePlugin({
   name: "clan",
   aliases: ["guild", "klan"],
   category: "rpg",
+  access: { group: true },
   ownHelp: true,
   description: "Clans: create/join, treasury, level perks and clan wars",
   usage: "clan create|join|info|list|donate|war ...",
