@@ -6,3 +6,4 @@ tmp/
 *.log
 backups/
 data/
+config/config.json

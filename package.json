@@ -27,7 +27,6 @@
   "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
     "@gradio/client": "^2.9.0",
-    "@kelvdra/baileys": "^1.0.7-rc.1",
     "@napi-rs/canvas": "^1.2.1",
     "@rexxhayanasi/elaina-baileys": "^1.4.7",
     "chalk": "^5.4.1",

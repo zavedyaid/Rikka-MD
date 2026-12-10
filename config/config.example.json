@@ -1,0 +1,81 @@
+{
+  "name": "Rikka-MD",
+  "owner": "ZavedyaID",
+  "number": "",
+  "version": "1.0.0",
+  "prefix": "^[.]",
+  "language": "en",
+  "backup": {
+    "auto": true,
+    "everyHours": 6,
+    "keep": 10,
+    "sendToOwner": true
+  },
+  "timezone": "Asia/Jakarta",
+  "newsletterJid": "",
+  "channel": "",
+  "ChannelName": "Rikka-MD",
+  "ownerNumbers": [],
+  "ownerLids": [],
+  "social": {
+    "website": "https://zavedya.id",
+    "github": "https://github.com/ZavedyaID",
+    "repo": "https://github.com/zavedyaid/Rikka-MD",
+    "group": ""
+  },
+  "sticker": {
+    "packname": "Rikka-MD",
+    "author": "ZavedyaID"
+  },
+  "limit": {
+    "default": 25
+  },
+  "behavior": {
+    "staleAfterSeconds": 120
+  },
+  "ownerGreet": {
+    "cooldownMinutes": 30
+  },
+  "features": {
+    "selfMode": false,
+    "antiCall": false,
+    "statusReact": false,
+    "cmdSuggest": true,
+    "levelUpNotif": true,
+    "ownerGreet": true,
+    "registerRequired": true,
+    "cardChannelLabel": false,
+    "cardRenderer": "ffmpeg"
+  },
+  "promo": {
+    "text": "Artificial Intelligence, The beginning of the robot era",
+    "code": "ZavedyaID",
+    "url": "https://zavedya.id",
+    "hours": 24,
+    "expiryUnit": "ms"
+  },
+  "donate": {
+    "title": "Donasi - Seikhlasnya",
+    "description": "Berapapun donasinya",
+    "text": "Terima kasih sudah mendukung bot ini ❤️\nDonasi membantu biaya server dan pengembangan fitur baru.",
+    "links": [],
+    "accounts": [
+      {
+        "text": "DANA",
+        "code": ""
+      },
+      {
+        "text": "GoPay",
+        "code": ""
+      }
+    ],
+    "catalog": ""
+  },
+  "pairingCode": "",
+  "aiCustom": {
+    "url": "https://ai-gateway.kilo.ai/api/v1",
+    "key": "",
+    "model": "openrouter/free"
+  },
+  "apiKey": ""
+}
