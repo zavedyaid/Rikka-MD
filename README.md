@@ -84,7 +84,7 @@
 │   ├── preview.js            # Kartu pratinjau + realLinkPreview (og:title/description/image dari URL)
 │   ├── levelup.js            # Notifikasi naik level
 │   ├── logger.js             # Log & banner konsol (ASCII art maskot + nama bot + kredit)
-│   ├── banner-art.js         # Seni ASCII hasil tools/make-banner-art.py (jangan diedit manual)
+│   ├── banner-art.js         # Seni ASCII hasil scripts/assets/make-banner-art.py (jangan diedit manual)
 │   ├── plugins.js            # definePlugin + loader (hot-reload)
 │   ├── serialize.js          # Pesan mentah → ctx
 │   ├── songs.js              # Cache hasil .play untuk .ytplay
@@ -587,7 +587,7 @@ Semua command AI (`.gemini .gpt .claude .deepseek …`) menerima gambar / video:
 
 Notifikasi anggota masuk / keluar dan level-up tampil sebagai **link preview besar** berisi kartu bergambar (foto profil, nama, nama grup, jumlah anggota; level-up memakai bar progres EXP). Kartu dirender dengan ffmpeg (`drawtext` + `overlay`) memakai font Poppins — tanpa library tambahan. Bila render gagal, bot jatuh kembali ke foto profil + teks atau teks saja.
 - Latar kartu **digambar kode** (`lib/cardbg.js`) — tidak ada berkas gambar latar, jadi repo tetap ringan. Hasilnya di-cache di `tmp/cardbg/`. Font: `assets/fonts/` (Poppins, lisensi OFL). Tata letak teks ada di `lib/cards.js`.
-- Banner konsol: ganti gambar maskot lewat `python3 tools/make-banner-art.py gambar.png` (menulis ulang `lib/banner-art.js`). `BANNER_ASCII=1` memakai huruf biasa tanpa karakter braille; `BANNER_SIZE=large|small|tiny|none` memaksa ukuran. Konsol panel / pipe (lebar tak diketahui, mis. Pterodactyl di HP) otomatis memakai ukuran kecil.
+- Banner konsol: ganti gambar maskot lewat `python3 scripts/assets/make-banner-art.py gambar.png` (menulis ulang `lib/banner-art.js`). `BANNER_ASCII=1` memakai huruf biasa tanpa karakter braille; `BANNER_SIZE=large|small|tiny|none` memaksa ukuran. Konsol panel / pipe (lebar tak diketahui, mis. Pterodactyl di HP) otomatis memakai ukuran kecil.
 - Ganti desain: ubah warna / cahaya di `LOOK` dan panel / judul / kolom di `CARDS` dalam `lib/cardbg.js`, sesuaikan koordinat teks di `LAYOUT` (`lib/cards.js`). Tidak perlu menjalankan skrip apa pun — hapus `tmp/cardbg/` bila ingin latar dibuat ulang.
 - Nama pengguna / grup yang memakai "font" Unicode (𝑀𝑖𝑦𝑎𝑘𝑜, ｍｉｙａｋｏ, ⓜⓘⓨⓐ, ᴍɪʏᴀᴋᴏ) dinormalkan ke huruf biasa; emoji dan aksara yang tidak ada di font dibuang, tanda kurung yang jadi kosong dirapikan. Bila tak ada huruf tersisa, nama diganti nomor (grup: "Grup").
 - Tanpa foto profil (atau fotonya disembunyikan): kotak / lingkaran berwarna dengan huruf awal nama.
@@ -672,7 +672,7 @@ Semua data pemain ada di `users.json` → `rpg`. Aturan, item, monster, harga, d
 
 ## 🎴 Kartu Gambar
 
-Semua kartu dirender `lib/cards.js` (ffmpeg + Poppins) di atas latar yang digambar kode oleh `lib/cardbg.js` (gradien, panel kaca, bingkai foto, bar, kartu ATM — tanpa file gambar). Satu-satunya aset gambar kartu: ikon item `assets/cards/rpg/*.png` (±45 KB, dibuat `python3 tools/build-rpg-icons.py`, butuh `pillow`). Metrik font: `python3 tools/build-font-metrics.py` (butuh `fonttools`).
+Semua kartu dirender `lib/cards.js` (ffmpeg + Poppins) di atas latar yang digambar kode oleh `lib/cardbg.js` (gradien, panel kaca, bingkai foto, bar, kartu ATM — tanpa file gambar). Satu-satunya aset gambar kartu: ikon item `assets/cards/rpg/*.png` (±45 KB, dibuat `python3 scripts/assets/build-rpg-icons.py`, butuh `pillow`). Metrik font: `python3 scripts/assets/build-font-metrics.py` (butuh `fonttools`).
 
 Posisi teks tiap kartu ada di `LAYOUT` dalam `lib/cards.js`. Uji semua jenis kartu dengan `.cardtest <jenis>`.
 
@@ -736,7 +736,7 @@ Project ini dilisensikan di bawah [MIT License (Modified)](./LICENSE) © Zavedya
 - Otomatis: `config.json → backup { auto, everyHours, keep, sendToOwner }`. File disimpan di `backups/` (masuk `.gitignore`). ZIP ditulis sendiri (tanpa dependensi).
 
 ### Catur & stiker meme
-- `.chess @tag` → lawan jawab `y/gas/yes/oke` atau `n/gak/no/gamau` → langkah diketik langsung (`e4`, `Nf3`, `exd5`, `O-O`, `e8=Q`, `e2e4`). Aturan lengkap (rokade, en passant, promosi, skakmat, pat, remis), papan berupa **gambar biasa** (bukan link preview) yang dikirim ulang tiap langkah, papan lama dihapus otomatis. `.chess resign|draw|board|abort|stats`, `.leaderboard chess`. Perintah catur salah/kosong (mis. `.chess asdf`) → bot menampilkan **semua perintah catur**. Hadiah menang +250 Gold & 60 XP bila tiap pemain ≥ 10 langkah. Mesin: `lib/chess.js` (diverifikasi dengan perft); sprite: `assets/chess/` (dibuat `tools/build-chess-assets.py`).
+- `.chess @tag` → lawan jawab `y/gas/yes/oke` atau `n/gak/no/gamau` → langkah diketik langsung (`e4`, `Nf3`, `exd5`, `O-O`, `e8=Q`, `e2e4`). Aturan lengkap (rokade, en passant, promosi, skakmat, pat, remis), papan berupa **gambar biasa** (bukan link preview) yang dikirim ulang tiap langkah, papan lama dihapus otomatis. `.chess resign|draw|board|abort|stats`, `.leaderboard chess`. Perintah catur salah/kosong (mis. `.chess asdf`) → bot menampilkan **semua perintah catur**. Hadiah menang +250 Gold & 60 XP bila tiap pemain ≥ 10 langkah. Mesin: `lib/chess.js` (diverifikasi dengan perft); sprite: `assets/chess/` (dibuat `scripts/assets/build-chess-assets.py`).
 - `.smeme atas|bawah` (kirim / reply gambar, video, atau stiker) · `.smeme |bawah` untuk teks bawah saja.
 
 ### Menu
@@ -757,7 +757,7 @@ Game berjalan di WhatsApp lewat kartu pratinjau + tombol **Lihat perincian** (`s
 
 **Anti-curang:** 2048, Abyss, dan Catur AI **diputar ulang di bot** dengan mesin yang sama (`assets/games/engine/*.js`, juga dipakai di sheet) — skor tidak dipercaya dari klien. Catur AI deterministik (kedalaman tetap + batas node + RNG ber-seed), jadi tiap langkah AI ikut diverifikasi (di worker thread). Dino tidak bisa diputar ulang → kode ditandatangani kunci sesi + skor dibatasi terhadap waktu nyata. Kode berlaku 3 jam, satu kode = satu klaim.
 
-Aset: banner dibuat `python3 tools/make-dino-banner.py` & `python3 tools/make-game-banners.py`. Game baru: tambah `assets/games/<nama>.html` + plugin tipis, daftarkan verifier di `lib/gamecodes.js`.
+Aset: banner dibuat `python3 scripts/assets/make-dino-banner.py` & `python3 scripts/assets/make-game-banners.py`. Game baru: tambah `assets/games/<nama>.html` + plugin tipis, daftarkan verifier di `lib/gamecodes.js`.
 
 ### `.redeem` — semua game + hadiah admin
 `.redeem <kode>` menukar kode game **dan** kode hadiah admin (`.klaim2048` dihapus).

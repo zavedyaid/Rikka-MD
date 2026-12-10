@@ -11,11 +11,16 @@ import { logger } from "../../lib/core/logger.js";
 // Baris kategori ditulis sama seperti baris lain: "emoji - Nama".
 const CATEGORY_LOOK = {
   ai: ["🤖", "AI"],
+  anime: ["📺", "Anime"],
   downloader: ["📥", "Downloader"],
   game: ["🎮", "Game"],
   general: ["🏠", "General"],
   group: ["👥", "Group"],
+  image: ["🖼️", "Image"],
   maker: ["🎨", "Maker"],
+  manga: ["📖", "Manga"],
+  manhwa: ["🇰🇷", "Manhwa"],
+  nsfw: ["🔞", "NSFW"],
   owner: ["👑", "Owner"],
   rpg: ["⚔️", "RPG"],
   search: ["🔍", "Search"],
@@ -26,16 +31,21 @@ const CATEGORY_LOOK = {
 // Deskripsi singkat tiap kategori (tampil di bawah judul baris pada pilihan select).
 const CATEGORY_DESC = {
   ai: () => tr("Chat & gambar AI: GPT, Gemini, Claude, DeepSeek, dll", "AI chat & images: GPT, Gemini, Claude, DeepSeek & more"),
-  downloader: () => tr("Unduh video & musik: TikTok, YouTube, Spotify, dll", "Download video & music: TikTok, YouTube, Spotify & more"),
+  anime: () => tr("Cari anime & karakter: AniList, OtakuDesu", "Anime & characters: AniList, OtakuDesu"),
+  downloader: () => tr("Unduh video & musik: TikTok, YouTube, Instagram, dll", "Download video & music: TikTok, YouTube, Instagram & more"),
   game: () => tr("Catur, 2048, Dino, Abyss + redeem hadiah", "Chess, 2048, Dino, Abyss + redeem rewards"),
   general: () => tr("Profil, level, register, ping & info bot", "Profile, level, register, ping & bot info"),
   group: () => tr("Kelola grup: tagall, kick, welcome, anti-spam", "Group tools: tagall, kick, welcome, anti-spam"),
+  image: () => tr("Gambar acak: kucing, meme, wallpaper, scan anime", "Random images: cat, meme, wallpaper, anime scan"),
   maker: () => tr("Buat stiker, meme & kutipan chat", "Make stickers, memes & quote chats"),
+  manga: () => tr("Baca manga MangaDex: cari, chapter, halaman", "Read manga on MangaDex: search, chapters, pages"),
+  manhwa: () => tr("Baca manhwa/webtoon Korea di MangaDex", "Read Korean manhwa/webtoons on MangaDex"),
+  nsfw: () => tr("Pencarian 18+ per board: rule34, danbooru, konachan, e621, hanime, nekopoi", "18+ lookups per board: rule34, danbooru, konachan, e621, hanime, nekopoi"),
   owner: () => tr("Kontrol owner: premium, redeem, cheat, backup", "Owner controls: premium, redeem, cheat, backup"),
   rpg: () => tr("Berburu, dungeon, bank, toko, give & leaderboard", "Hunt, dungeons, bank, shop, give & leaderboard"),
   search: () => tr("Cari lagu, berita, gambar & lirik", "Search songs, news, images & lyrics"),
-  stalker: () => tr("Cek profil Instagram, TikTok, GitHub, dll", "Look up Instagram, TikTok, GitHub profiles & more"),
-  tools: () => tr("Converter, upload, HTTP, remove bg & lainnya", "Converter, upload, HTTP, remove bg & more"),
+  stalker: () => tr("Cek profil game: Free Fire, Mobile Legends, dll", "Game profiles: Free Fire, Mobile Legends & more"),
+  tools: () => tr("Converter, kalkulator, cuaca, QR, TTS & netinfo", "Converters, calculators, weather, QR, TTS & netinfo"),
   wiki: () => tr("Info karakter game: Wuthering Waves, HoK", "Game wikis: Wuthering Waves, Honor of Kings"),
 };
 const FALLBACK_POPULAR = ["ai", "downloader", "game"];

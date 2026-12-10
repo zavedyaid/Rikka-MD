@@ -87,7 +87,7 @@ const fmtDur = (s) => {
 
 /** Newest finished render for a session, 1080p first. */
 function bestRender(dir) {
-  for (const quality of ["1080p60", "720p60"]) {
+  for (const quality of ["hd2x", "1080p60", "720p60"]) {
     const file = path.join(dir, `out-${quality}.mp4`);
     if (fs.existsSync(file) && fs.statSync(file).size > 2048) return { file, quality };
   }

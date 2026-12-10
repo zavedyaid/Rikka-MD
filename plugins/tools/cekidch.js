@@ -115,7 +115,16 @@ export default definePlugin({
       if (!sent) await ctx.reply(lines, { preview: {} });
 
       if (/\b(json|raw)\b/i.test(ctx.argsStr)) {
-        await ctx.reply({ document: Buffer.from(JSON.stringify(meta, null, 2)), mimetype: "application/json", fileName: `channel-${String(id).split("@")[0]}.json` });
+        const meta2 = JSON.stringify(meta, null, 2);
+        const onlyFile = /--file\b/.test(ctx.argsStr);
+        const onlyText = /--text\b/.test(ctx.argsStr);
+        const head = "📄 JSON mentah";
+        const text = `${head}\n\n\`\`\`\n${meta2}\n\`\`\``;
+        if (onlyText && meta2.length <= 60_000) {
+          await ctx.reply(text, { preview: {} });
+        } else {
+          await ctx.reply({ document: Buffer.from(meta2), mimetype: "application/json", fileName: `channel-${String(id).split("@")[0]}.json`, caption: onlyFile || text.length > 60_000 ? head : text });
+        }
       }
       ctx.react("✅");
     } catch (err) {

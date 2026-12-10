@@ -1,0 +1,31 @@
+import { definePlugin } from "../../lib/core/plugins.js";
+import { zapi, sendMedia, clip } from "../../lib/net/zapi.js";
+import { LINK } from "./_yt.js";
+
+/*
+ * Endpoint YouTube (Zavedya API) — https://api.zavedya.id/playground
+ *   GET /downloader/ytmp4 (v1). Endpoint v2 = command .ytmp4v2
+ */
+export default definePlugin({
+  name: "ytmp4",
+  aliases: ["ytv", "ytvideo"],
+  category: "downloader",
+  description: "Unduh video (MP4) dari YouTube",
+  usage: "ytmp4 <link> [360|480|720|1080]",
+  limit: 1,
+  async run({ ctx }) {
+    const url = (ctx.argsStr || ctx.quotedText || "").match(LINK)?.[0];
+    const quality = ctx.args.find((a) => /^\d{3,4}$/.test(a));
+    if (!url) return ctx.reply(`🎬 *YouTube MP4*\nContoh: *${ctx.pfx}ytmp4 https://youtu.be/xxxx 720*`, { preview: {} });
+
+    ctx.react("⏳");
+    try {
+      const data = await zapi("/downloader/ytmp4", { url, ...(quality && { quality }) });
+      ctx.react("✅");
+      await sendMedia(ctx, data.downloadUrl, { caption: [`🎬 *${clip(data.title, 90)}*`, `📺 ${data.quality ?? quality ?? "-"} · MP4`].join("\n") });
+    } catch (err) {
+      ctx.react("❌");
+      throw err;
+    }
+  },
+});

@@ -29,11 +29,12 @@ database/        JSON DB runtime (users, groups, settings, stats, clans, redeem)
 session/         Sesi Baileys (kredensial login). Jangan diedit.
 tmp/             Berkas sementara; dibersihkan otomatis oleh scheduler.
 
-tools/
+scripts/
   assets/        Generator aset (Python): banner, sprite catur, ikon RPG, thumbnail game.
   dev/           Skrip dev (Node .mjs): card-preview (npm run cards), upload-cdn.
-scripts/
   maintenance/   Skrip sekali-pakai bersejarah: fix-imports, patch-401 (sudah diterapkan).
+  apply-baileys-patches.mjs  Patch idempotent library Baileys (jalan otomatis saat npm install).
+  endpoint-audit.py          Audit cakupan endpoint API (npm run endpoints).
 
 README.md        Dokumentasi lengkap.
 ```

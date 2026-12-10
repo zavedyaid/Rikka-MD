@@ -8,9 +8,10 @@ import { t as tl } from "../../lib/i18n/i18n.js";
  * .curl <perintah curl>  — tempel perintah curl apa adanya (awalan "curl" boleh dihilangkan).
  *   .curl https://api.github.com/users/octocat
  *   .curl -X POST https://httpbin.org/post -H "Content-Type: application/json" -d '{"a":1}'
- *   .curl -I https://example.com          (hanya header)     .curl -i … (tampilkan header)     .curl -o … (kirim sebagai file)
+ *   .curl -I https://example.com          (hanya header)     .curl -i … (tampilkan header)
+ *   .curl … --file (file saja)            .curl … --text (teks saja)  — default teks + file
  * Hanya alamat publik (localhost / jaringan privat diblokir), maks 50 MB. Premium & owner.
- * Opsi: -X -H -d --data-raw --data-urlencode --json -F -u -A -e -b -G -I -i -m -o   (lihat lib/curl.js)
+ * Opsi: -X -H -d --data-raw --data-urlencode --json -F -u -A -e -b -G -I -i -m -o --file --text   (lihat lib/curl.js)
  */
 export default definePlugin({
   name: "curl",
