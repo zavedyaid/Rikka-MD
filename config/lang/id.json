@@ -626,6 +626,7 @@
   "hnd.handler.3": "🚫 {tag} dikeluarkan karena {MAX_WARN}x mengirim link.",
   "hnd.handler.4": "⚠️ *Peringatan {warns}/{MAX_WARN}* — {tag}, dilarang mengirim link!",
   "hnd.handler.5": "❓ Command *{prefix}{command}* tidak ditemukan.\n💡 Maksudmu *{prefix1}{guess}*?",
+  "hnd.handler.6": "❓ Command *{prefix}{command}* tidak ditemukan.\n📌 Pilihan:\n{list}",
   "lb.serialize.serialize.1": "Pesan ini tidak berisi media.",
   "lb.serialize.serialize.2": "Pesan yang di-reply tidak berisi media.",
   "lb.upload.upload.1": "File kosong.",

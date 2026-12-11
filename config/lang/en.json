@@ -626,6 +626,7 @@
   "hnd.handler.3": "🚫 {tag} was removed for sending links {MAX_WARN}x.",
   "hnd.handler.4": "⚠️ *Warning {warns}/{MAX_WARN}* — {tag}, links are not allowed!",
   "hnd.handler.5": "❓ Command *{prefix}{command}* not found.\n💡 Did you mean *{prefix1}{guess}*?",
+  "hnd.handler.6": "❓ Command *{prefix}{command}* not found.\n📌 Options:\n{list}",
   "lb.serialize.serialize.1": "This message contains no media.",
   "lb.serialize.serialize.2": "The replied message contains no media.",
   "lb.upload.upload.1": "Empty file.",

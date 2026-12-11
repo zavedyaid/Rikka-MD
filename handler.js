@@ -187,8 +187,17 @@ const commands = async (env, next) => {
 
   const plugin = registry.resolve(ctx.command);
   if (!plugin) {
-    const guess = config.features?.cmdSuggest && !ctx.fromMe ? closest(ctx.command, registry.primaryNames) : null;
-    if (guess) ctx.reply(tl("hnd.handler.5", { prefix: ctx.pfx, command: ctx.command, prefix1: ctx.pfx, guess }));
+    if (config.features?.cmdSuggest && !ctx.fromMe) {
+      // Nama belum lengkap / salah ketik → tampilkan PILIHAN command yang cocok.
+      const names = registry.primaryNames;
+      const matches = names.filter((n) => n !== ctx.command && n.startsWith(ctx.command)).sort((a, b) => a.length - b.length).slice(0, 8);
+      if (matches.length) {
+        const list = matches.map((n) => `• ${ctx.pfx}${n}`).join("\n");
+        return ctx.reply(tl("hnd.handler.6", { prefix: ctx.pfx, command: ctx.command, list }));
+      }
+      const guess = closest(ctx.command, names);
+      if (guess) return ctx.reply(tl("hnd.handler.5", { prefix: ctx.pfx, command: ctx.command, prefix1: ctx.pfx, guess }));
+    }
     return;
   }
 
