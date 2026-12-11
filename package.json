@@ -28,7 +28,7 @@
   "dependencies": {
     "@gradio/client": "^2.9.0",
     "@napi-rs/canvas": "^1.2.1",
-    "@rexxhayanasi/elaina-baileys": "^1.4.7",
+    "@zavedyaid/baileys": "github:zavedyaid/baileys",
     "chalk": "^5.4.1",
     "chokidar": "^4.0.3",
     "ffmpeg": "^0.0.4",
