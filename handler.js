@@ -10,6 +10,7 @@
 import { generateMessageIDV2 } from "./lib/core/baileys.js";
 import { config, isOwnerIdentity } from "./lib/core/config.js";
 import { db } from "./lib/core/database.js";
+import { alreadyProcessed, markProcessed } from "./lib/core/dedupe.js";
 import { groups, inspectGroup } from "./lib/group/groups.js";
 import { resolveLang, withLang } from "./lib/i18n/i18n.js";
 import { executeCommand } from "./lib/core/exec.js";
@@ -212,6 +213,15 @@ export const handleMessages = (sock) => async ({ messages, type }) => {
   for (const msg of messages) {
     (async () => {
       if (!msg.message || Date.now() - toNumber(msg.messageTimestamp) * 1000 > staleAfter) return;
+
+      // Pesan yang sama bisa dikirim ulang Baileys (retry/reconnect) → proses sekali saja.
+      if (msg.key?.id) {
+        if (alreadyProcessed(msg.key.id)) {
+          logger.warn(`Pesan dobel diabaikan (${msg.key.id})`);
+          return;
+        }
+        markProcessed(msg.key.id);
+      }
 
       const ctx = await buildContext(sock, msg);
       if (!ctx) return;

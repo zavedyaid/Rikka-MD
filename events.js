@@ -106,21 +106,36 @@ const onParticipants = (sock) => async ({ id, author, authorPn, action, particip
   }
 };
 
+// Reconnect / sinkronisasi riwayat mengirim ULANG stub lama (GROUP_CHANGE_ANNOUNCE), jadi event
+// groups.update sering datang berulang tanpa ada yang benar-benar mengubah grup:
+//   nilai sama dengan yang tersimpan → abaikan · pertama kali melihat → catat diam-diam ·
+//   benar-benar berubah → umumkan.
+export const announceDecision = (known, next) => {
+  if (next === undefined || known === next) return { store: false, announce: false };
+  return { store: true, announce: known !== undefined };
+};
+
 const onGroupsUpdate = (sock) => (updates) => {
+  let dirty = false;
   for (const update of updates) {
     if (!update.id) continue;
     groups.patch(update.id, update);
-    if (!db.groups[update.id]) continue;
+    const record = db.groups[update.id];
+    if (!record) continue;
+
+    const { store, announce } = announceDecision(record.announce, update.announce);
+    if (store) {
+      record.announce = update.announce;
+      dirty = true;
+    }
+    if (!announce) continue;
 
     // Perubahan yang dibuat bot sendiri (.open/.close/.set group chat) sudah dibalas oleh command-nya.
-    if (update.announce !== undefined && groups.isSilenced(update.id)) continue;
+    if (groups.isSilenced(update.id)) continue;
 
-    if (update.announce === true) {
-      sock.sendMessage(update.id, { text: tl("evt.events.1") }).catch(() => {});
-    } else if (update.announce === false) {
-      sock.sendMessage(update.id, { text: tl("evt.events.2") }).catch(() => {});
-    }
+    sock.sendMessage(update.id, { text: tl(update.announce ? "evt.events.1" : "evt.events.2") }).catch(() => {});
   }
+  if (dirty) db.save("groups");
 };
 
 const onMessagesUpdate = (sock) => (updates) => {

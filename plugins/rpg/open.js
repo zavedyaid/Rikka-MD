@@ -23,7 +23,15 @@ export default definePlugin({
     const [a, b] = ctx.args;
     const id = a ? game.findItem(a) : null;
 
+    // `.open <id peti>` / `.buka <id peti>` hanya membuka PETI. Jangan pernah membuka grup
+    // karena kata pertama kebetulan bukan peti (dulu `.open foto` membuka grup).
     if (id && game.isCrate(id)) return openCrates(env, r, id, b);
+    if (a) {
+      return ctx.reply(tr(
+        `📦 *${a}* bukan peti. Peti kamu: ${ownedLine(r)}\nCara: *${p}open <petikayu|petiemas|petidiamond> [jumlah|all]*`,
+        `📦 *${a}* is not a crate. Your crates: ${ownedLine(r)}\nUsage: *${p}open <petikayu|petiemas|petidiamond> [amount|all]*`,
+      ));
+    }
 
     // .open tanpa argumen oleh admin grup → fungsi lama: buka grup (semua anggota bisa chat)
     if (!a && ctx.isGroup) {

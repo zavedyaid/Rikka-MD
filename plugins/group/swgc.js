@@ -66,10 +66,12 @@ export default definePlugin({
       } else {
         return ctx.reply(tl("grp.swgc.1"));
       }
-    } else if (text) {
+    } else if (text && !(isSelection(text) && !selection)) {
+      // ".swgc all" / ".swgc 1,3" tanpa isi = minta bantuan, bukan mengirim teks "all".
       payload = { text };
     } else {
-      return ctx.reply(tl("grp.swgc.2", { prefix: ctx.pfx }));
+      // Tanpa teks & media → tampilkan semua contoh perintah .swgc (bukan sekadar error).
+      return ctx.reply(tl("grp.swgc.6", { prefix: ctx.pfx, alias: ctx.pfx + "sgc" }));
     }
 
     // Pilih tujuan: tanpa kata kunci → grup ini saja.
