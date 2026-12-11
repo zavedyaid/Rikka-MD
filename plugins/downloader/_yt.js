@@ -1,4 +1,4 @@
-import { zapi, sendMedia, truncate } from "../../lib/net/zapi.js";
+import { zapi, zheavy, sendMedia, truncate } from "../../lib/net/zapi.js";
 import { bufferThumbnail, getBuffer, randomReplyThumbnail } from "../../lib/core/utils.js";
 import { cardPayload, cardUrl } from "../../lib/cards/cards.js";
 import { videoIdOf } from "../../lib/net/yt.js";
@@ -57,16 +57,17 @@ export const autoPlay = async (ctx, sock, url) => {
   const meta = (id ? await yts({ videoId: id }).catch(() => null) : null) ?? {};
   const author = meta.author?.name ?? null;
 
-  const audio = await zapi("/downloader/ytmp3v2", { url });
-  const title = audio.title ?? meta.title ?? "YouTube";
-  const name = cleanTitle(title);
-
-  // Batas durasi supaya tidak mengirim file raksasa.
+  // Batas durasi dicek SEBELUM produksi audio: server API mengunduh + mux file penuh,
+  // jadi menolak lebih awal menghemat > 1 menit kerja sia-sia.
   const seconds = Number(meta.seconds) || 0;
   if (seconds > AUDIO_MAX_MIN * 60) {
     ctx.react("⚠️");
     return ctx.reply(`⚠️ Durasi ${meta.timestamp ?? "-"} terlalu panjang (maks ${AUDIO_MAX_MIN} menit).`);
   }
+
+  const audio = await zheavy("/downloader/ytmp3v2", { url });
+  const title = audio.title ?? meta.title ?? "YouTube";
+  const name = cleanTitle(title);
 
   const lyrics = await findLyrics(author, title);
   const head = [`🎧 *${name}*`, author ? `👤 ${author}` : null, meta.timestamp ? `⏱️ ${meta.timestamp}` : null].filter(Boolean).join("\n");

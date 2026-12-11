@@ -1,5 +1,5 @@
 import { definePlugin } from "../../lib/core/plugins.js";
-import { zapi, sendMedia, clip } from "../../lib/net/zapi.js";
+import { zheavy, sendMedia, clip } from "../../lib/net/zapi.js";
 import { LINK } from "./_yt.js";
 
 /*
@@ -21,7 +21,7 @@ export default definePlugin({
 
     ctx.react("⏳");
     try {
-      const data = await zapi("/downloader/ytmp4v2", { url, ...(quality && { quality }) });
+      const data = await zheavy("/downloader/ytmp4v2", { url, ...(quality && { quality }) });
       ctx.react("✅");
       await sendMedia(ctx, data.downloadUrl, { caption: [`🎬 *${clip(data.title, 90)}*`, `📺 ${data.quality ?? quality ?? "-"} · MP4`].join("\n") });
     } catch (err) {
