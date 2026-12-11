@@ -41,7 +41,7 @@ export const lyricCandidates = (author, title) => {
 export const findLyrics = async (author, title) => {
   for (const [artist, song] of lyricCandidates(author, title).slice(0, 4)) {
     try {
-      const d = await zapi("/search/lyric", { artist, title: song });
+      const d = await zapi("/search/lyric", { artist, title: song }, undefined, 120_000);
       if (d?.lyrics && String(d.lyrics).trim().length > 30) return d;
     } catch {
       /* coba tebakan berikutnya */
