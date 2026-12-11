@@ -80,6 +80,13 @@ export const autoPlay = async (ctx, sock, url) => {
   await sock.sendMessage(ctx.chatId, cardPayload(cover, { text: head + body, title: name, body: author ?? "YouTube", url: cardUrl(), style: "preview" }));
 
   // Audio tanpa caption (WhatsApp tidak mendukung caption di pesan audio).
-  await sendMedia(ctx, audio.downloadUrl, {});
-  ctx.react("✅");
+  // /api/dl bisa 502 sebentar (retry-after 60 dari sumber) → coba ulang sebelum jatuh ke link teks.
+  let sent = false;
+  for (let attempt = 0; attempt < 3 && !sent; attempt++) {
+    if (attempt) await new Promise((ok) => setTimeout(ok, 15_000));
+    sent = await sendMedia(ctx, audio.downloadUrl, { linkFallback: attempt === 2 });
+  }
+  if (!sent) ctx.react("⚠️");
+  else ctx.react("✅");
+  return;
 };
