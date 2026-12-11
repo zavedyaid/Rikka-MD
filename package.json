@@ -11,6 +11,7 @@
     "start": "node main.js",
     "dev": "node --watch-path=./lib --watch-path=./handler.js --watch-path=./events.js main.js",
     "cards": "node scripts/dev/card-preview.mjs",
+    "cards:fit": "node scripts/dev/card-fit.mjs",
     "endpoints": "python3 scripts/endpoint-audit.py",
     "postinstall": "node scripts/apply-baileys-patches.mjs"
   },
