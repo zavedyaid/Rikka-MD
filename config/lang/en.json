@@ -506,6 +506,8 @@
   "grp.swgc.1": "❌ Group status only supports text, images, videos and audio.",
   "grp.swgc.2": "❌ Write some text or send / reply to media.\nExample: *{prefix}swgc hello everyone*",
   "grp.swgc.3": "✅ Group status sent.{note}{v}",
+  "grp.swgc.4": "✅ Group status sent to *{n} groups*.{skip}{note}",
+  "grp.swgc.5": "❌ Failed to send:\n{fail}",
   "grp.tagall.1": "❌ Couldn't read the group member list.",
   "grp.toggle.1": "❌ Feature *{name}* doesn't exist.\n\n{v}",
   "grp.toggle.2": "on",

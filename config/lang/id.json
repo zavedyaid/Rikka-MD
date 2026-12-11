@@ -506,6 +506,8 @@
   "grp.swgc.1": "❌ Status grup hanya mendukung teks, gambar, video, dan audio.",
   "grp.swgc.2": "❌ Tulis teks atau kirim / reply media.\nContoh: *{prefix}swgc halo semua*",
   "grp.swgc.3": "✅ Status grup terkirim.{note}{v}",
+  "grp.swgc.4": "✅ Status grup terkirim ke *{n} grup*.{skip}{note}",
+  "grp.swgc.5": "❌ Gagal dikirim:\n{fail}",
   "grp.tagall.1": "❌ Gagal membaca daftar anggota grup.",
   "grp.toggle.1": "❌ Fitur *{name}* tidak ada.\n\n{v}",
   "grp.toggle.2": "aktif",
