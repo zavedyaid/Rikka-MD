@@ -32,6 +32,13 @@ import { logger } from "./lib/core/logger.js";
 import { registry } from "./lib/core/plugins.js";
 import { dayKey, messageCache } from "./lib/core/utils.js";
 
+// File sementara (media Baileys *-enc, konversi plugin) wajib di tmp bot sendiri, bukan
+// TMPDIR warisan dari shell/pm2 yang memulai proses: dulu nilainya menunjuk scratch sesi
+// agent yang dipangkas otomatis, dan pangkas itu menghapus file *-enc di tengah dekripsi
+// → "ENOENT ... -enc" di log. config.paths.tmp selalu ada dan tidak pernah dipangkas.
+process.env.TMPDIR = config.paths.tmp;
+fs.mkdirSync(config.paths.tmp, { recursive: true });
+
 const FATAL = new Set([DisconnectReason.loggedOut, DisconnectReason.multideviceMismatch]);
 const STOP = new Set([DisconnectReason.connectionReplaced, DisconnectReason.forbidden]);
 const silent = pino({ level: process.env.LOGLEVEL || "silent" });
