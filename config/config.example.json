@@ -77,5 +77,10 @@
     "key": "",
     "model": "openrouter/free"
   },
-  "apiKey": ""
+  "apiKey": "",
+  "cdn": {
+    "uploadUrl": "https://cdn.zavedya.id/upload",
+    "token": "",
+    "maxBytes": 94371840
+  }
 }

@@ -4,8 +4,8 @@ import { getBuffer } from "../../lib/core/utils.js";
 import { t as tl } from "../../lib/i18n/i18n.js";
 
 /*
- * Unggah media ke Catbox → link publik.
- *   POST https://catbox.moe/user/api.php  (multipart, field "fileToUpload")
+ * Unggah media ke Zavedya CDN → link publik.
+ *   POST https://cdn.zavedya.id/upload  (multipart, field "file")
  * Sumber: gambar / video / audio / dokumen / stiker yang dikirim atau di-reply,
  * atau link http(s) langsung ke sebuah file.
  */
