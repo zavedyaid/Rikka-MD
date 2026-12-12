@@ -1,7 +1,8 @@
 import { zapi, zheavy, sendMedia, truncate } from "../../lib/net/zapi.js";
 import { bufferCover, getBuffer } from "../../lib/core/utils.js";
 import { logger } from "../../lib/core/logger.js";
-import { cardPayload, cardUrl } from "../../lib/cards/cards.js";
+import { cardPayload } from "../../lib/cards/cards.js";
+import { getUrlInfo } from "../../lib/core/baileys.js";
 import { videoIdOf } from "../../lib/net/yt.js";
 import yts from "yt-search";
 
@@ -84,6 +85,8 @@ export const ytCover = async (id, extra = []) => {
     id && `https://i.ytimg.com/vi/${id}/sddefault.jpg`,
     id && `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
     id && `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    id && `https://i.ytimg.com/vi/${id}/0.jpg`,
+    id && `https://i.ytimg.com/vi_webp/${id}/hqdefault.webp`,
     id && `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
   ].filter(Boolean))];
   for (const u of urls) {
@@ -137,17 +140,26 @@ export const autoPlay = async (ctx, sock, url) => {
   if (!cover) logger.warn(`[ytplay] sampul gagal diunduh: ${tried.join(", ") || "(tidak ada url)"}`);
   // Kartu gagal dikirim (mis. tipe media ditolak WA) tidak boleh membatalkan audionya.
   if (cover) {
+    // Kartu memakai URL YouTube ASLI sebagai matched-text: klien YouTube memang punya
+    // og:image = thumbnail video, jadi kartunya tidak bergantung pada halaman zavedya.id.
+    const ytUrl = id ? `https://www.youtube.com/watch?v=${id}` : url;
     await sock
-      .sendMessage(ctx.chatId, cardPayload(cover, { text: head + body, title: name, body: author ?? "YouTube", url: cardUrl(), style: "preview", large: true }))
+      .sendMessage(ctx.chatId, cardPayload(cover, { text: head + body, title: name, body: author ?? "YouTube", url: ytUrl, style: "preview", large: true }))
       .catch((err) => logger.warn(`[ytplay] kartu gagal dikirim: ${err.message}`));
   } else {
-    // Tanpa sampul lokal: kartu kecil dengan matched-text URL video supaya klien mengambil
-    // thumbnail YouTube sendiri dari og:image halaman watch.
+    // Tanpa sampul lokal: ambil metadata halaman video (judul + og:image = thumbnail)
+    // lewat library, lalu kirim link preview kecil. Tidak pakai aset bot untuk kartu lagu.
     const ytUrl = id ? `https://www.youtube.com/watch?v=${id}` : url;
+    const info = await getUrlInfo?.(ytUrl, { thumbnailWidth: 192, fetchOpts: { timeout: 15_000 } }).catch(() => undefined);
     await sock
       .sendMessage(ctx.chatId, {
         text: `${head + body}\n${ytUrl}`,
-        linkPreview: { "matched-text": ytUrl, title: name, description: author ?? "YouTube" },
+        linkPreview: {
+          "matched-text": ytUrl,
+          title: info?.title ?? name,
+          description: info?.description ?? author ?? "YouTube",
+          jpegThumbnail: info?.jpegThumbnail,
+        },
       })
       .catch((err) => logger.warn(`[ytplay] kartu cadangan gagal dikirim: ${err.message}`));
   }
