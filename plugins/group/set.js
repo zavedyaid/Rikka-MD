@@ -1,6 +1,6 @@
 import { definePlugin } from "../../lib/core/plugins.js";
 import { groups } from "../../lib/group/groups.js";
-import { findOwnerSetting, ownerHelp } from "../../lib/owner/settings.js";
+import { applyPetname, findOwnerSetting, ownerHelp } from "../../lib/owner/settings.js";
 import { t as tl, tr } from "../../lib/i18n/i18n.js";
 
 /*
@@ -135,6 +135,15 @@ const GROUP = {
       if (seconds === undefined) throw new Error(tl("st4.33"));
       await sock.groupToggleEphemeral(ctx.chatId, seconds);
       return seconds ? tl("st4.34", { value }) : tl("st4.35");
+    },
+  },
+  petname: {
+    aliases: ["panggilansayang", "sayang"],
+    help: "petname [id|en] [cowok|cewek] <kata1, kata2|reset> — panggilan sayang owner khusus grup ini",
+    async run({ ctx, chat, db }, value) {
+      const out = applyPetname({ value, source: chat, pfx: ctx.pfx, scope: "group" });
+      db.save("groups");
+      return out;
     },
   },
 };
