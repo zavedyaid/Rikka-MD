@@ -1,5 +1,5 @@
 import { zapi, zheavy, sendMedia, truncate } from "../../lib/net/zapi.js";
-import { bufferThumbnail, getBuffer } from "../../lib/core/utils.js";
+import { bufferCover, getBuffer } from "../../lib/core/utils.js";
 import { logger } from "../../lib/core/logger.js";
 import { cardPayload, cardUrl } from "../../lib/cards/cards.js";
 import { videoIdOf } from "../../lib/net/yt.js";
@@ -51,6 +51,48 @@ export const findLyrics = async (author, title) => {
   return null;
 };
 
+// CDN thumbnail YouTube sesekali menolak burst dari IP server (429/403 sesaat) atau menjawab
+// maxresdefault dengan placeholder 120×90 yang tetap berstatus 200. UA browser + jeda antar
+// percobaan + tolak buffer terlalu kecil membuat unduhan sampul jauh lebih tahan banting.
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
+const MIN_COVER_BYTES = 5000;
+
+const fetchCover = async (url) => {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt) await new Promise((ok) => setTimeout(ok, attempt * 1200));
+    let buf = null;
+    try {
+      buf = await getBuffer(url, { headers: { "user-agent": UA }, timeout: 20_000 });
+    } catch (err) {
+      // 404 = thumbnail ini memang tidak ada untuk video tsb; percuma diulang.
+      if (/HTTP 404/.test(String(err?.message))) return null;
+    }
+    if (buf && buf.length > MIN_COVER_BYTES) {
+      const cover = bufferCover(buf, 1280);
+      if (cover?.length > MIN_COVER_BYTES) return cover;
+    }
+  }
+  return null;
+};
+
+// Sampul dari semua sumber YouTube yang mungkin, berurutan sampai ada yang berhasil.
+export const ytCover = async (id, extra = []) => {
+  const urls = [...new Set([
+    id && `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
+    ...extra,
+    id && `https://i.ytimg.com/vi/${id}/hq720.jpg`,
+    id && `https://i.ytimg.com/vi/${id}/sddefault.jpg`,
+    id && `https://img.youtube.com/vi/${id}/hqdefault.jpg`,
+    id && `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    id && `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
+  ].filter(Boolean))];
+  for (const u of urls) {
+    const cover = await fetchCover(u);
+    if (cover) return { cover, url: u };
+  }
+  return { cover: null, url: null, tried: urls };
+};
+
 // Ambil satu lagu lengkap: 1 kartu link-preview (link web + gambar lagu + lirik) lalu audionya.
 export const autoPlay = async (ctx, sock, url) => {
   ctx.react("🎧");
@@ -88,29 +130,27 @@ export const autoPlay = async (ctx, sock, url) => {
   const thumbUrl = audio.thumbnail ?? meta.image ?? meta.thumbnail;
   // 16:9 + high quality: sampul di-crop 16:9, diunggah lewat highQualityThumbnail supaya
   // WhatsApp menggambar kartu pratinjau besar (bukan bubble lampiran gambar).
-  // Sampul: semua sumber YouTube dicoba berurutan; kalau semuanya gagal kartu dikirim tanpa
-  // gambar (jangan pernah pakai aset bot untuk kartu lagu) dan alasannya dicatat di log.
-  const coverUrls = [...new Set([
-    id && `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
-    thumbUrl,
-    meta.image,
-    meta.thumbnail,
-    id && `https://i.ytimg.com/vi/${id}/sddefault.jpg`,
-    id && `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
-    id && `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
-  ].filter(Boolean))];
-  let cover = null;
-  for (const u of coverUrls) {
-    for (let attempt = 0; attempt < 2 && !cover; attempt++) {
-      cover = await getBuffer(u).then((b) => bufferCover(b, 1280)).catch(() => null);
-    }
-    if (cover) break;
-  }
-  if (!cover) logger.warn(`[ytplay] sampul gagal diunduh: ${coverUrls.join(", ") || "(tidak ada url)"}`);
+  // Sampul: semua sumber YouTube dicoba berurutan; kalau semuanya gagal kartu tetap dikirim
+  // memakai URL video (klien mengambil og:image = thumbnail YouTube), jangan pernah pakai
+  // aset bot untuk kartu lagu.
+  const { cover, tried } = await ytCover(id, [thumbUrl, meta.image, meta.thumbnail]);
+  if (!cover) logger.warn(`[ytplay] sampul gagal diunduh: ${tried.join(", ") || "(tidak ada url)"}`);
   // Kartu gagal dikirim (mis. tipe media ditolak WA) tidak boleh membatalkan audionya.
-  await sock
-    .sendMessage(ctx.chatId, cardPayload(cover, { text: head + body, title: name, body: author ?? "YouTube", url: cardUrl(), style: "preview", large: true }))
-    .catch((err) => logger.warn(`[ytplay] kartu gagal dikirim: ${err.message}`));
+  if (cover) {
+    await sock
+      .sendMessage(ctx.chatId, cardPayload(cover, { text: head + body, title: name, body: author ?? "YouTube", url: cardUrl(), style: "preview", large: true }))
+      .catch((err) => logger.warn(`[ytplay] kartu gagal dikirim: ${err.message}`));
+  } else {
+    // Tanpa sampul lokal: kartu kecil dengan matched-text URL video supaya klien mengambil
+    // thumbnail YouTube sendiri dari og:image halaman watch.
+    const ytUrl = id ? `https://www.youtube.com/watch?v=${id}` : url;
+    await sock
+      .sendMessage(ctx.chatId, {
+        text: `${head + body}\n${ytUrl}`,
+        linkPreview: { "matched-text": ytUrl, title: name, description: author ?? "YouTube" },
+      })
+      .catch((err) => logger.warn(`[ytplay] kartu cadangan gagal dikirim: ${err.message}`));
+  }
 
   // Audio tanpa caption (WhatsApp tidak mendukung caption di pesan audio).
   // /api/dl bisa 502 sebentar (retry-after 60 dari sumber) → coba ulang sebelum jatuh ke link teks.
