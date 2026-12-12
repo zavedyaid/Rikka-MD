@@ -1,5 +1,5 @@
 import { zapi, zheavy, sendMedia, truncate } from "../../lib/net/zapi.js";
-import { bufferThumbnail, getBuffer, randomReplyThumbnail } from "../../lib/core/utils.js";
+import { bufferThumbnail, getBuffer } from "../../lib/core/utils.js";
 import { logger } from "../../lib/core/logger.js";
 import { cardPayload, cardUrl } from "../../lib/cards/cards.js";
 import { videoIdOf } from "../../lib/net/yt.js";
@@ -88,14 +88,25 @@ export const autoPlay = async (ctx, sock, url) => {
   const thumbUrl = audio.thumbnail ?? meta.image ?? meta.thumbnail;
   // 16:9 + high quality: sampul di-crop 16:9, diunggah lewat highQualityThumbnail supaya
   // WhatsApp menggambar kartu pratinjau besar (bukan bubble lampiran gambar).
-  // maxresdefault dulu (1280×720 tajam, 16:9 asli); hqdefault 480×360 berbar hanya cadangan.
-  const coverUrls = [id && `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`, thumbUrl, id && `https://i.ytimg.com/vi/${id}/mqdefault.jpg`].filter(Boolean);
+  // Sampul: semua sumber YouTube dicoba berurutan; kalau semuanya gagal kartu dikirim tanpa
+  // gambar (jangan pernah pakai aset bot untuk kartu lagu) dan alasannya dicatat di log.
+  const coverUrls = [...new Set([
+    id && `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
+    thumbUrl,
+    meta.image,
+    meta.thumbnail,
+    id && `https://i.ytimg.com/vi/${id}/sddefault.jpg`,
+    id && `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    id && `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
+  ].filter(Boolean))];
   let cover = null;
   for (const u of coverUrls) {
-    cover = await getBuffer(u).then((b) => bufferCover(b, 1280)).catch(() => null);
+    for (let attempt = 0; attempt < 2 && !cover; attempt++) {
+      cover = await getBuffer(u).then((b) => bufferCover(b, 1280)).catch(() => null);
+    }
     if (cover) break;
   }
-  cover ??= randomReplyThumbnail(640);
+  if (!cover) logger.warn(`[ytplay] sampul gagal diunduh: ${coverUrls.join(", ") || "(tidak ada url)"}`);
   // Kartu gagal dikirim (mis. tipe media ditolak WA) tidak boleh membatalkan audionya.
   await sock
     .sendMessage(ctx.chatId, cardPayload(cover, { text: head + body, title: name, body: author ?? "YouTube", url: cardUrl(), style: "preview", large: true }))

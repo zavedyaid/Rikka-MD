@@ -77,7 +77,8 @@ export default definePlugin({
 
       await sendInteractive(sock, ctx.chatId, {
         text,
-        image,
+        // null (bukan undefined) = tanpa gambar kalau thumbnail gagal, jangan pakai aset bot.
+        image: image ?? null,
         buttons: [{ type: "list", text: tl("dl.play.3"), sections: [{ title: tl("dl.play.4"), rows }] }],
         mentions: [ctx.senderId],
         quoted: await ctx.quote(),
