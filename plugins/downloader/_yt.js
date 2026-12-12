@@ -1,5 +1,6 @@
 import { zapi, zheavy, sendMedia, truncate } from "../../lib/net/zapi.js";
 import { bufferThumbnail, getBuffer, randomReplyThumbnail } from "../../lib/core/utils.js";
+import { logger } from "../../lib/core/logger.js";
 import { cardPayload, cardUrl } from "../../lib/cards/cards.js";
 import { videoIdOf } from "../../lib/net/yt.js";
 import yts from "yt-search";
@@ -65,7 +66,15 @@ export const autoPlay = async (ctx, sock, url) => {
     return ctx.reply(`⚠️ Durasi ${meta.timestamp ?? "-"} terlalu panjang (maks ${AUDIO_MAX_MIN} menit).`);
   }
 
-  const audio = await zheavy("/downloader/ytmp3v2", { url });
+  // v1 (ytdl-core) mengunduh langsung dari googlevideo: cepat untuk lagu panjang.
+  // v2 (Invidious) mem-proxy lewat instance publik yang lambat/flaky, jadi hanya
+  // dipakai kalau v1 gagal.
+  let audio;
+  try {
+    audio = await zheavy("/downloader/ytmp3", { url });
+  } catch {
+    audio = await zheavy("/downloader/ytmp3v2", { url });
+  }
   const title = audio.title ?? meta.title ?? "YouTube";
   const name = cleanTitle(title);
 
@@ -78,7 +87,10 @@ export const autoPlay = async (ctx, sock, url) => {
   // tanpa itu semua lagu menampilkan gambar yang sama. WA juga menyisipkan URL ini ke badan teks.
   const thumbUrl = audio.thumbnail ?? meta.image ?? meta.thumbnail;
   const cover = (thumbUrl ? await getBuffer(thumbUrl).then((b) => bufferThumbnail(b, 640)).catch(() => null) : null) ?? randomReplyThumbnail(640);
-  await sock.sendMessage(ctx.chatId, cardPayload(cover, { text: head + body, title: name, body: author ?? "YouTube", url: cardUrl(), style: "preview" }));
+  // Kartu gagal dikirim (mis. tipe media ditolak WA) tidak boleh membatalkan audionya.
+  await sock
+    .sendMessage(ctx.chatId, cardPayload(cover, { text: head + body, title: name, body: author ?? "YouTube", url: cardUrl(), style: "preview" }))
+    .catch((err) => logger.warn(`[ytplay] kartu gagal dikirim: ${err.message}`));
 
   // Audio tanpa caption (WhatsApp tidak mendukung caption di pesan audio).
   // /api/dl bisa 502 sebentar (retry-after 60 dari sumber) → coba ulang sebelum jatuh ke link teks.
