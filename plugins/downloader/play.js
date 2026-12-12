@@ -57,8 +57,14 @@ export default definePlugin({
         songs.set(r.url, { title: r.title, author: r.author?.name, duration: r.duration, thumbnail: r.thumbnail });
       }
 
-      // Gambar = thumbnail hasil teratas; gagal diunduh → gambar bawaan.
-      const image = await getBuffer(results[0].thumbnail).catch(() => undefined);
+      // Gambar = thumbnail hasil teratas; gagal diunduh → coba mqdefault video, terakhir gambar bawaan.
+      const id = results[0].url?.match(/(?:v=|youtu\.be\/|\/shorts\/|\/embed\/)([\w-]{11})/)?.[1];
+      const imageUrls = [results[0].thumbnail, id && `https://i.ytimg.com/vi/${id}/mqdefault.jpg`].filter(Boolean);
+      let image;
+      for (const u of imageUrls) {
+        image = await getBuffer(u).catch(() => undefined);
+        if (image) break;
+      }
 
       const rows = results.map((r, i) => ({
         title: truncate(`${i + 1}. ${clean(r.title)}`, ROW_TITLE_MAX),
