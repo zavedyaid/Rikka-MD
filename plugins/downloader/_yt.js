@@ -86,10 +86,12 @@ export const autoPlay = async (ctx, sock, url) => {
   // URL wajib unik per pesan (?card=&v=) — WhatsApp menyimpan thumbnail preview per-URL, jadi
   // tanpa itu semua lagu menampilkan gambar yang sama. WA juga menyisipkan URL ini ke badan teks.
   const thumbUrl = audio.thumbnail ?? meta.image ?? meta.thumbnail;
-  const cover = (thumbUrl ? await getBuffer(thumbUrl).then((b) => bufferThumbnail(b, 640)).catch(() => null) : null) ?? randomReplyThumbnail(640);
+  // 16:9 + high quality: sampul di-crop 16:9, diunggah lewat highQualityThumbnail supaya
+  // WhatsApp menggambar kartu pratinjau besar (bukan bubble lampiran gambar).
+  const cover = (thumbUrl ? await getBuffer(thumbUrl).then((b) => bufferCover(b, 1280)).catch(() => null) : null) ?? randomReplyThumbnail(640);
   // Kartu gagal dikirim (mis. tipe media ditolak WA) tidak boleh membatalkan audionya.
   await sock
-    .sendMessage(ctx.chatId, cardPayload(cover, { text: head + body, title: name, body: author ?? "YouTube", url: cardUrl(), style: "preview" }))
+    .sendMessage(ctx.chatId, cardPayload(cover, { text: head + body, title: name, body: author ?? "YouTube", url: cardUrl(), style: "preview", large: true }))
     .catch((err) => logger.warn(`[ytplay] kartu gagal dikirim: ${err.message}`));
 
   // Audio tanpa caption (WhatsApp tidak mendukung caption di pesan audio).
