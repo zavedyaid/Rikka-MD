@@ -88,7 +88,14 @@ export const autoPlay = async (ctx, sock, url) => {
   const thumbUrl = audio.thumbnail ?? meta.image ?? meta.thumbnail;
   // 16:9 + high quality: sampul di-crop 16:9, diunggah lewat highQualityThumbnail supaya
   // WhatsApp menggambar kartu pratinjau besar (bukan bubble lampiran gambar).
-  const cover = (thumbUrl ? await getBuffer(thumbUrl).then((b) => bufferCover(b, 1280)).catch(() => null) : null) ?? randomReplyThumbnail(640);
+  // maxresdefault dulu (1280×720 tajam, 16:9 asli); hqdefault 480×360 berbar hanya cadangan.
+  const coverUrls = [id && `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`, thumbUrl, id && `https://i.ytimg.com/vi/${id}/mqdefault.jpg`].filter(Boolean);
+  let cover = null;
+  for (const u of coverUrls) {
+    cover = await getBuffer(u).then((b) => bufferCover(b, 1280)).catch(() => null);
+    if (cover) break;
+  }
+  cover ??= randomReplyThumbnail(640);
   // Kartu gagal dikirim (mis. tipe media ditolak WA) tidak boleh membatalkan audionya.
   await sock
     .sendMessage(ctx.chatId, cardPayload(cover, { text: head + body, title: name, body: author ?? "YouTube", url: cardUrl(), style: "preview", large: true }))
