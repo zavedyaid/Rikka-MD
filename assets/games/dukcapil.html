@@ -1,0 +1,45 @@
+<style>*{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+body{margin:0;background:transparent;font-family:Arial,sans-serif;color:#eef;-webkit-user-select:none;user-select:none}
+.w{max-width:420px;margin:auto;padding:10px}.p{background:#10162a;border:1px solid #2c3556;border-radius:16px;padding:14px}
+h1{margin:0;font-size:18px}.s{font-size:12px;color:#9fb0d6;margin:3px 0 10px}
+label{display:block;font-size:11px;color:#9fb0d6;margin:8px 0 3px}
+input,select{width:100%;padding:9px;border-radius:9px;border:1px solid #2c3556;background:#1b2236;color:#fff;font-size:14px;-webkit-user-select:text;user-select:text}
+button.go{width:100%;padding:12px;margin-top:12px;border:0;border-radius:11px;background:linear-gradient(90deg,#6f5cff,#3b82f6);color:#fff;font-weight:bold;font-size:15px}
+#g{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.c{aspect-ratio:3/4;border:1px solid #3a4670;border-radius:9px;background:linear-gradient(145deg,#2b3a72,#1b2450);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:26px;color:#8fa6ff;transition:transform .15s}
+.c small{font-size:9px;margin-top:3px;text-align:center}.c.o{background:#eef2ff;color:#1a1630;transform:scale(1.03)}.c.d{background:#c9f2d6;color:#12502b}
+#m{font-size:12px;color:#cdd6f4;text-align:center;margin-top:9px;min-height:16px}
+textarea{width:100%;height:70px;border-radius:9px;border:1px solid #2c3556;background:#0b1020;color:#9fe2a8;font-size:11px;padding:8px;-webkit-user-select:text;user-select:text}
+.h{display:none}
+#q{font-size:15px;margin-bottom:10px;line-height:1.4}
+#g button{display:block;width:100%;text-align:left;padding:11px;margin-top:7px;border:1px solid #3a4670;border-radius:10px;background:#1b2450;color:#fff;font-size:14px}</style>
+<body><div class="w"><div class="p">
+<h1 id="t"></h1><div class="s" id="s"></div>
+<div id="f">
+<label>Tempat lahir</label><input id="tm" maxlength="24" placeholder="Bandung">
+<label>Tanggal lahir</label><input id="tg" type="date" value="2000-01-01">
+<label>Alamat (karangan saja, jangan alamat asli)</label><input id="al" maxlength="40" placeholder="Jl. Sakura No. 7, Rikka City">
+<label>Pekerjaan</label><input id="kj" maxlength="24" placeholder="Petualang">
+<label>Golongan darah</label><select id="gd"></select>
+<label>Status</label><select id="st"></select>
+<button class="go" id="n">Lanjut ke soal ujian</button></div>
+<div id="b" class="h"><div class="s" id="no"></div><div id="q"></div><div id="g"></div></div>
+<div id="d" class="h"><textarea id="co" readonly></textarea><button class="go" id="cp">Salin kode</button><div class="s" id="hn" style="margin-top:8px"></div></div>
+<div id="m"></div>
+</div></div>
+<script>
+const C=__CFG__,$=i=>document.getElementById(i);
+let data=null,ke=0,jawab='';
+$('t').textContent='🏛️ Formulir '+C.nama;
+$('s').textContent='Game, bukan layanan pemerintah asli. Biaya Rp'+C.biaya+'.';
+for(const [id,list] of [['gd',C.goldar],['st',C.status]])for(const v of list){const o=document.createElement('option');o.textContent=v;$(id).appendChild(o)}
+function soal(){$('f').className='h';$('b').className='';$('m').textContent='';const x=C.soal[ke];
+$('no').textContent='Ujian: soal '+(ke+1)+' dari '+C.soal.length;$('q').textContent=x.tanya;$('g').textContent='';
+x.opsi.forEach((o,i)=>{const b=document.createElement('button');b.textContent='abc'[i]+'. '+o;b.onclick=()=>{jawab+=i;ke++;ke<C.soal.length?soal():finish()};$('g').appendChild(b)})}
+function b64(o){const u=new TextEncoder().encode(JSON.stringify(o));let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function finish(){$('b').className='h';$('d').className='';$('co').value=C.jenis+'~'+C.sid+'~'+jawab+(data?'~'+b64(data):'');$('m').textContent='Jawaban terkumpul. Hasilnya dicek bot.';$('hn').textContent='Kirim di chat: '+C.kirim+' <kode>  (berlaku 30 menit)'}
+$('n').onclick=()=>{data={t:$('tm').value.trim(),d:$('tg').value,a:$('al').value.trim(),k:$('kj').value.trim(),g:$('gd').value,s:$('st').value};
+if(!data.t||!data.d||!data.a||!data.k){$('m').textContent='Isi semua kolom dulu.';return}soal()};
+$('cp').onclick=function(){const t=$('co').value,ok=()=>{this.textContent='Tersalin ✓'},fb=()=>{try{$('co').select();document.execCommand('copy');ok()}catch(e){this.textContent='Tekan lama kotak kode lalu salin'}};try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}};
+if(C.jenis!=='ktp')soal();
+</script></body>

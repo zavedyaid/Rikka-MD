@@ -1,0 +1,11 @@
+node_modules/
+session/
+database/
+tmp/
+.env
+*.log
+backups/
+data/
+config/config.json
+__pycache__/
+*.pyc
